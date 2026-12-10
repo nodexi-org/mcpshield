@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
+  "name": "io.github.nodexi-org/mcpshield",
+  "description": "Scan MCP configs, SKILL.md & .cursorrules for tool poisoning, Unicode steganography & secret theft.",
+  "version": "1.0.0",
+  "homepage": "https://mcpshield.nodexi.org",
+  "repository": {
+    "url": "https://github.com/nodexi-org/mcpshield",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcpshield.nodexi.org/mcp"
+    }
+  ]
+}

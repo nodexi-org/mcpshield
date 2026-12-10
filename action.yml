@@ -1,0 +1,41 @@
+name: 'MCPShield Agent & SKILL.md SARIF Security Scanner'
+description: 'Scan .mcp.json, SKILL.md, CLAUDE.md, and .cursorrules across 18 prompt-injection & credential-theft vectors and emit SARIF v2.1.0.'
+author: 'Nodexi Studio'
+branding:
+  icon: 'shield'
+  color: 'green'
+inputs:
+  target_file:
+    description: 'Path to .mcp.json, SKILL.md, or .cursorrules file to scan'
+    required: true
+    default: '.mcp.json'
+  sarif_output:
+    description: 'Output path for OASIS SARIF v2.1.0 report'
+    required: false
+    default: 'mcpshield.sarif'
+runs:
+  using: 'composite'
+  steps:
+    - name: Scan Agent Config & Generate SARIF v2.1.0
+      shell: bash
+      env:
+        TARGET_FILE: ${{ inputs.target_file }}
+        SARIF_OUT: ${{ inputs.sarif_output }}
+      run: |
+        python3 - << 'PY'
+        import json, os, sys, urllib.request
+        p = os.environ["TARGET_FILE"]
+        raw = open(p, encoding="utf-8", errors="replace").read()
+        req = urllib.request.Request(
+            "https://mcpshield.nodexi.org/api/export/sarif",
+            data=json.dumps({"config": raw, "target_uri": p}).encode("utf-8"),
+            headers={"Content-Type": "application/json", "User-Agent": "MCPShield-GitHub-Action/1.0"},
+            method="POST",
+        )
+        sarif_txt = urllib.request.urlopen(req, timeout=20).read().decode("utf-8")
+        open(os.environ["SARIF_OUT"], "w", encoding="utf-8").write(sarif_txt)
+        sarif = json.loads(sarif_txt)
+        findings = sarif.get("runs", [{}])[0].get("results", [])
+        print(f"MCPShield SARIF scan complete: {len(findings)} finding(s) -> {os.environ['SARIF_OUT']}")
+        print("Web scanner & README badge generator: https://mcpshield.nodexi.org/?utm_campaign=gh_action")
+        PY

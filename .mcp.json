@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "mcpshield": {
+      "type": "http",
+      "url": "https://mcpshield.nodexi.org/mcp"
+    }
+  }
+}
